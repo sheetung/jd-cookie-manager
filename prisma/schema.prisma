@@ -1,0 +1,119 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 青龙面板配置
+model QinglongConfig {
+  id           String @id @default(cuid())
+  name         String // 配置名称
+  host         String // 青龙面板地址
+  clientId     String // Client ID
+  clientSecret String // Client Secret
+  isActive     Boolean @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// 京东 Cookie 信息
+model JDCookie {
+  id              String @id @default(cuid())
+  ptPin           String @unique // JD 账号标识
+  ptKey           String // Cookie 值
+  qlEnvId         String? // 青龙环境变量 ID
+  nickname        String? // 用户昵称
+  status          String @default("unknown") // valid, invalid, expired, unknown
+  lastCheckTime   DateTime? // 最后检查时间
+  lastUpdateTime  DateTime? // 最后更新时间
+  expireTime      DateTime? // 过期时间
+  remark          String? // 备注
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  notifications   NotificationBinding[] // 关联的通知绑定
+  checkLogs       CookieCheckLog[] // 检查日志
+  updateLogs      CookieUpdateLog[] // 更新日志
+}
+
+// 邮件配置（SMTP）
+model EmailConfig {
+  id           String @id @default(cuid())
+  name         String // 配置名称
+  smtpHost     String // SMTP 服务器地址
+  smtpPort     Int // SMTP 端口
+  smtpUser     String // SMTP 用户名
+  smtpPass     String // SMTP 密码
+  fromEmail    String // 发件人邮箱
+  fromName     String? // 发件人名称
+  useTLS       Boolean @default(true)
+  isActive     Boolean @default(true)
+  isDefault    Boolean @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// 通知绑定（Cookie 与邮箱的绑定关系）
+model NotificationBinding {
+  id           String @id @default(cuid())
+  cookieId     String // JDCookie ID
+  cookie       JDCookie @relation(fields: [cookieId], references: [id], onDelete: Cascade)
+  email        String // 接收通知的邮箱
+  notifyOnInvalid Boolean @default(true) // 失效时通知
+  notifyOnExpiring Boolean @default(true) // 即将过期时通知
+  notifyOnUpdate   Boolean @default(true) // 更新成功时通知
+  isActive     Boolean @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Cookie 检查日志
+model CookieCheckLog {
+  id           String @id @default(cuid())
+  cookieId     String
+  cookie       JDCookie @relation(fields: [cookieId], references: [id], onDelete: Cascade)
+  status       String // valid, invalid, expired
+  message      String? // 检查结果详情
+  checkedAt    DateTime @default(now())
+}
+
+// Cookie 更新日志
+model CookieUpdateLog {
+  id           String @id @default(cuid())
+  cookieId     String
+  cookie       JDCookie @relation(fields: [cookieId], references: [id], onDelete: Cascade)
+  oldStatus    String?
+  newStatus    String?
+  success      Boolean
+  message      String?
+  clientIp     String? // 更新来源 IP
+  updatedAt    DateTime @default(now())
+}
+
+// 通知发送日志
+model NotificationLog {
+  id           String @id @default(cuid())
+  type         String // email, sms, etc.
+  recipient    String // 接收者
+  subject      String? // 主题
+  content      String // 内容
+  status       String @default("pending") // pending, sent, failed
+  errorMessage String?
+  sentAt       DateTime?
+  createdAt    DateTime @default(now())
+}
+
+// 系统设置
+model SystemSetting {
+  id           String @id @default(cuid())
+  key          String @unique
+  value        String
+  description  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

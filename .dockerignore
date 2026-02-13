@@ -1,0 +1,78 @@
+# 依赖
+node_modules
+.pnp
+.pnp.js
+
+# 测试
+coverage
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# Next.js
+.next
+out
+
+# 生产
+build
+dist
+
+# 杂项
+.DS_Store
+*.pem
+
+# 调试
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# 本地环境
+.env*.local
+.env
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Git
+.git
+.gitignore
+
+# Docker
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+
+# 日志
+*.log
+dev.log
+server.log
+
+# 数据库（构建时不需要）
+db/*.db
+db/*.db-journal
+
+# 临时文件
+tmp
+temp
+*.tmp
+
+# 文档
+README.md
+worklog.md
+LICENSE
+
+# 示例
+examples
+download

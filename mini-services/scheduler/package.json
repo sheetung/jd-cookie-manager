@@ -1,0 +1,13 @@
+{
+  "name": "jd-cookie-scheduler",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.8",
+    "@prisma/client": "^6.11.1"
+  }
+}
